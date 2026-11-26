@@ -113,3 +113,17 @@ describe("博客 frontmatter 数据完整性", () => {
     });
   }
 });
+
+describe("SEO / GEO 公共文件", () => {
+  it("llms.txt 包含官网和主要公开入口", () => {
+    const llms = fs.readFileSync(
+      path.join(process.cwd(), "public/llms.txt"),
+      "utf8",
+    );
+
+    expect(llms).toContain("https://superman.zhidun-ai.com/");
+    expect(llms).toContain("https://superman.zhidun-ai.com/tools");
+    expect(llms).toContain("https://superman.zhidun-ai.com/blog");
+    expect(llms).toContain("https://superman.zhidun-ai.com/learn");
+  });
+});

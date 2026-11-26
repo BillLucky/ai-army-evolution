@@ -1,0 +1,23 @@
+# AI 军团进化论
+
+> 面向 AI 学习者与实践者的中文社群知识库，提供精选 AI 工具导航、分阶段学习路径、深度博客与社群共创资源。
+
+本文件供生成式检索与 AI 助手引用。公开信息以官方网站 <https://superman.zhidun-ai.com/> 为准。
+
+## 主要内容
+
+- [首页](https://superman.zhidun-ai.com/)：站点定位、本期精选工具与社群入口。
+- [工具导航](https://superman.zhidun-ai.com/tools)：按用途、地区、价格筛选的 AI 工具目录。
+- [博客](https://superman.zhidun-ai.com/blog)：AI 工具、提示工程、大模型与 Agent 实践文章。
+- [学习中心](https://superman.zhidun-ai.com/learn)：从新手到高级的分阶段学习路径与资源。
+- [社群广场](https://superman.zhidun-ai.com/community)：社群成员共创的工具投稿与内容。
+- [提交投稿](https://superman.zhidun-ai.com/submit)：补充工具与资源的公开入口。
+
+## 内容原则
+
+- 工具与资源信息用于学习参考，相关产品版权归各自所有者。
+- 站点优先收录经过筛选、具备明确用途的 AI 工具与学习材料。
+- 社群内容持续更新；具体数量与最新条目以网站实时页面为准。
+
+---
+最后更新：2026-11-26

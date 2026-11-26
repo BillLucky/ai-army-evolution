@@ -2,12 +2,15 @@
 // 仅放「可公开」的配置（会进入客户端 bundle）。敏感的部署凭据走 deploy/.env，不在这里。
 
 /** 站点基础 URL，用于 canonical / sitemap / OG / 结构化数据。 */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-).replace(/\/$/, "");
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+export const SITE_URL = (configuredSiteUrl || "http://localhost:3000").replace(
+  /\/$/,
+  "",
+);
 
 /** 站点名称。 */
-export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? "AI 军团进化论";
+const configuredSiteName = process.env.NEXT_PUBLIC_SITE_NAME?.trim();
+export const SITE_NAME = configuredSiteName || "AI 军团进化论";
 
 /**
  * 百度统计 ID（hm.js?<id> 的 id）。
