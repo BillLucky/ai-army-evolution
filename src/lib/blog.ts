@@ -35,6 +35,7 @@ function parseFile(file: string): BlogPost {
     description: String(data.description ?? ""),
     author: String(data.author ?? "老一"),
     date: String(data.date ?? "2026-05-30"),
+    updated: data.updated ? String(data.updated) : undefined,
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     emoji: String(data.emoji ?? "📝"),
     gradient: String(data.gradient ?? "from-violet-500 to-indigo-500"),

@@ -3,6 +3,7 @@ title: "Claude Code 上手实战：让 AI 在终端里帮你写完整项目"
 description: "Claude Code 是 Anthropic 官方 CLI，能读写整个代码库、跑测试、提交代码。本文手把手带你从安装到用 AI 完成真实项目。"
 author: "老一"
 date: "2026-05-30"
+updated: "2026-12-04"
 tags: ["Claude Code", "AI 编程", "CLI", "终端", "实战"]
 emoji: "💻"
 gradient: "from-violet-500 to-indigo-500"
@@ -14,25 +15,21 @@ cover: "指南"
 
 这篇文章会带你完成从安装配置到实际用它做完整项目的全流程，包括几个新手最容易踩的坑。
 
+> 本次修订核对了安装入口与订阅/API 计费区别。后文工作流为学习示例，具体命令和功能请结合当前官方文档验证。
+
 ## 安装与初始化
 
 ### 环境要求
 
-Claude Code 基于 Node.js，需要 **Node.js 18+**。确认版本：
-
-```bash
-node -v
-```
+安装方式和系统要求会变化，请先打开 [Claude Code 官方安装入口](https://code.claude.com/docs/en/overview)，选择与你的操作系统对应的方式。原生安装与 npm 安装的依赖不同，不应把旧的 Node.js 版本要求套用到所有安装方式。
 
 ### 安装
 
-```bash
-npm install -g @anthropic-ai/claude-code
-```
+按官方安装页完成安装后，先运行 `claude --version` 确认命令可用。安装失败时，保留错误信息并核对官方排障说明。
 
 安装完成后在终端里跑 `claude` 就能启动。首次运行会引导你登录 Anthropic 账号（或输入 API Key）。
 
-**关于费用：** Claude Code 调用的是 Claude API，按 token 计费。日常使用一个中等复杂度的功能，大概消耗 1–5 美元不等。如果你有 Claude Pro 订阅，从 2025 年底开始已可以用订阅额度使用 Claude Code，省去单独充 API 的麻烦——但要注意高峰期有速率限制。
+**关于费用：** 使用订阅登录与使用 API Key 的计费路径不同，不能用“一个功能花多少美元”概括。开始前核对 [Claude 官方套餐](https://claude.com/pricing) 与 [订阅使用说明](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)。尤其注意：系统设置了 `ANTHROPIC_API_KEY` 时，可能走 API 计费而不是订阅额度。不要在截图或反馈中贴出密钥。
 
 ### 进入项目目录
 

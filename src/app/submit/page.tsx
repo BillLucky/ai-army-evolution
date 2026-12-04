@@ -7,6 +7,11 @@ import { SITE_URL as SITE } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "提交投稿",
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: { index: false, follow: true },
+  },
   description:
     "无需注册，一分钟提交你常用的 AI 工具或优质学习资源，分享给整个 AI 军团。你推荐的好工具、好教程会进入社群广场，帮到更多正在学 AI 的人。",
   keywords: ["提交 AI 工具", "推荐 AI 工具", "AI 资源投稿", "AI 工具收录"],

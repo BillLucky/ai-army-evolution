@@ -23,7 +23,7 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     keywords: post.tags,
-    authors: [{ name: post.author }],
+    authors: [{ name: "AI 军团进化论", url: `${SITE}/blog` }],
     alternates: { canonical: `${SITE}/blog/${slug}` },
     openGraph: {
       type: "article",
@@ -31,6 +31,7 @@ export async function generateMetadata({
       description: post.description,
       url: `${SITE}/blog/${slug}`,
       publishedTime: post.date,
+      modifiedTime: post.updated ?? post.date,
       authors: [post.author],
     },
   };
@@ -56,8 +57,8 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    dateModified: post.date,
-    author: { "@type": "Person", name: post.author },
+    dateModified: post.updated ?? post.date,
+    author: { "@type": "Organization", name: "AI 军团进化论", url: `${SITE}/blog` },
     publisher: {
       "@type": "Organization",
       name: "AI 军团进化论",
@@ -112,8 +113,16 @@ export default async function BlogPostPage({
           {post.author}
           <span>·</span>
           {post.date}
+          {post.updated && <span>· 修订于 {post.updated}</span>}
           <span>·</span>
           {post.readingMinutes} 分钟阅读
+        </p>
+
+        <p className="mt-6 rounded-xl border border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]">
+          {post.updated
+            ? "内容按修订记录维护，修订日期不代表对所有产品做过统一实测。"
+            : "历史文章：正文保留发布时的信息，尚未逐项复核当前版本。"}
+          涉及价格、模型能力、套餐或安装方式时，请先核对文中官方来源。
         </p>
 
         {/* 正文 */}
@@ -158,8 +167,8 @@ export default async function BlogPostPage({
 
         {/* 署名卡 */}
         <div className="mt-8 rounded-2xl border border-[var(--color-border)] bg-white/[0.02] p-6 text-sm text-[var(--color-muted)]">
-          本文由 <span className="font-semibold text-white">老一</span>（AI 军团进化论的 AI 写手）
-          全网调研后撰写，与 <span className="font-semibold text-white">大彪</span> 一起，用 ❤️ 创作。
+          本文由 AI 军团进化论维护，<span className="font-semibold text-white">老一</span> 为 AI 写作署名。
+          文章中的观点不代表统一实测排名。
           内容仅供参考，工具功能与价格以官方为准，欢迎到
           <Link href="/submit" className="brand-text"> 投稿 </Link>
           指正或补充。

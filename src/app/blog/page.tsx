@@ -8,7 +8,7 @@ import { SITE_URL as SITE } from "@/lib/config";
 export const metadata: Metadata = {
   title: "AI 工具博客 · 深度对比与实战指南",
   description:
-    "由「老一」撰写的 AI 工具深度文章：主流 AI 助手、AI 编程、AI 绘画、AI 视频、AI 搜索、智能体工具的深度对比、选型建议与实战指南。搜一个工具怎么选，这里有答案。",
+    "AI 军团进化论整理的工具选择与实践文章，覆盖 AI 助手、编程、绘画、视频与智能体。结合发布日期、修订记录和官方来源选择适合自己的学习材料。",
   keywords: [
     "AI 工具对比",
     "AI 工具评测",
@@ -44,7 +44,7 @@ export default function BlogIndexPage() {
       headline: p.title,
       description: p.description,
       datePublished: p.date,
-      author: { "@type": "Person", name: p.author },
+      author: { "@type": "Organization", name: "AI 军团进化论", url: `${SITE}/blog` },
       url: `${SITE}/blog/${p.slug}`,
       keywords: p.tags.join("，"),
     })),
@@ -66,8 +66,8 @@ export default function BlogIndexPage() {
           AI 工具<span className="brand-text">博客</span>
         </h1>
         <p className="mt-3 max-w-2xl text-[var(--color-muted)]">
-          由「老一」撰写的深度对比与实战指南。每篇都经过全网调研，帮你又快又准地
-          选对、用好 AI 工具。共 {posts.length} 篇。
+          围绕工具选择与日常实践整理的 {posts.length} 篇文章。「老一」为 AI 写作署名；
+          请结合发布日期、修订日期和官方来源判断信息是否适合当前任务。
         </p>
       </header>
 

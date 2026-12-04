@@ -61,6 +61,7 @@ export interface BlogPost {
   description: string;
   author: string;
   date: string; // YYYY-MM-DD
+  updated?: string; // 实质修订日期，未复核的历史文章不自动刷新
   tags: string[];
   emoji: string;
   gradient: string;
