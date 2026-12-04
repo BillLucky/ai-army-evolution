@@ -3,13 +3,37 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { marked } from "marked";
+import { Marked, Renderer } from "marked";
 
 import type { BlogPost, BlogPostMeta } from "@/lib/types";
 
 const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
 
-marked.setOptions({ gfm: true, breaks: false });
+/** 从实际渲染的标题生成目录，避免把 fenced code 中的 Markdown 当成章节。 */
+export function renderArticle(markdown: string) {
+  const headings: BlogPost["headings"] = [];
+  const renderer = new Renderer();
+  renderer.heading = function ({ tokens, depth }) {
+    const titleHtml = this.parser.parseInline(tokens);
+    if (depth !== 2) {
+      return `<h${depth}>${titleHtml}</h${depth}>\n`;
+    }
+
+    const id = `section-${headings.length + 1}`;
+    const title = titleHtml
+      .replace(/<[^>]*>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
+    headings.push({ id, title });
+    return `<h2 id="${id}">${titleHtml}</h2>\n`;
+  };
+
+  const parser = new Marked({ renderer, gfm: true, breaks: false });
+  return { html: parser.parse(markdown) as string, headings };
+}
 
 function estimateReadingMinutes(markdown: string): number {
   // 中文按字符数估算，约 400 字/分钟
@@ -28,7 +52,7 @@ function parseFile(file: string): BlogPost {
   const slug = file.replace(/\.md$/, "");
   const raw = fs.readFileSync(path.join(BLOG_DIR, file), "utf8");
   const { data, content } = matter(raw);
-  const html = marked.parse(content) as string;
+  const { html, headings } = renderArticle(content);
   return {
     slug,
     title: String(data.title ?? slug),
@@ -44,20 +68,29 @@ function parseFile(file: string): BlogPost {
       : [],
     cover: String(data.cover ?? "文章"),
     readingMinutes: estimateReadingMinutes(content),
+    headings,
     html,
   };
 }
 
-/** 全部文章（含正文）——按日期倒序。 */
+/** 全部文章（含正文）——按实质修订或发布日期倒序。 */
 export function getAllPosts(): BlogPost[] {
   return listFiles()
     .map(parseFile)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
+    .sort((a, b) => {
+      const dateOrder = (b.updated ?? b.date).localeCompare(a.updated ?? a.date);
+      return dateOrder || a.slug.localeCompare(b.slug);
+    });
 }
 
 /** 列表用的轻量元信息（不含正文 HTML）。 */
 export function getAllPostMeta(): BlogPostMeta[] {
-  return getAllPosts().map(({ html: _html, ...meta }) => meta);
+  return getAllPosts().map((post) => {
+    const { html, headings, ...meta } = post;
+    void html;
+    void headings;
+    return meta;
+  });
 }
 
 export function getPost(slug: string): BlogPost | undefined {

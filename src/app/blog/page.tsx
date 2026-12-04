@@ -106,6 +106,9 @@ export default function BlogIndexPage() {
                   </p>
                   <p className="mt-4 text-sm text-[var(--color-muted)]">
                     ✍️ {featured.author} · {featured.readingMinutes} 分钟阅读
+                    <span className="mt-1 block">
+                      {featured.updated ? `修订 ${featured.updated}` : `历史文章 · ${featured.date}`}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -137,6 +140,9 @@ export default function BlogIndexPage() {
                   </p>
                   <p className="mt-3 text-xs text-[var(--color-muted)]">
                     ✍️ {p.author} · {p.readingMinutes} 分钟
+                    <span className="mt-1 block">
+                      {p.updated ? `修订 ${p.updated}` : `历史文章 · ${p.date}`}
+                    </span>
                   </p>
                 </div>
               </Link>

@@ -163,6 +163,7 @@
     font-size: 1.0625rem;
     line-height: 1.85;
     color: #d3d8e6;
+    overflow-wrap: anywhere;
   }
   .prose-blog > :first-child { margin-top: 0; }
   .prose-blog h2 {
@@ -239,6 +240,7 @@
     font-size: 0.95rem;
     display: block;
     overflow-x: auto;
+    overflow-wrap: normal;
   }
   .prose-blog thead {
     background: rgba(124, 92, 255, 0.12);

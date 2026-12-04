@@ -68,11 +68,12 @@ export interface BlogPost {
   relatedTools: string[];
   cover: string; // 类型：对比 / 指南 / 入门 / 盘点
   readingMinutes: number;
+  headings: { id: string; title: string }[];
   html: string; // 预编译后的正文 HTML
 }
 
 /** 文章列表项（不含正文 HTML，列表页用，更轻量） */
-export type BlogPostMeta = Omit<BlogPost, "html">;
+export type BlogPostMeta = Omit<BlogPost, "html" | "headings">;
 
 /** 社群投稿，写入文件数据库 */
 export interface Submission {

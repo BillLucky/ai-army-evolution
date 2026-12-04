@@ -126,6 +126,20 @@ export default async function BlogPostPage({
         </p>
 
         {/* 正文 */}
+        {post.headings.length > 1 && (
+          <nav aria-label="文章目录" className="my-8 border-y border-[var(--color-border)] py-5">
+            <h2 className="font-semibold">本文目录</h2>
+            <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+              {post.headings.map((heading) => (
+                <li key={heading.id}>
+                  <a href={`#${heading.id}`} className="text-[var(--color-muted)] hover:text-white focus-visible:underline">
+                    {heading.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
         <div
           className="prose-blog mt-8"
           dangerouslySetInnerHTML={{ __html: post.html }}
