@@ -8,3 +8,7 @@ npm-debug.log*
 .vscode
 .idea
 README-deploy.md
+deploy/.env
+deploy/*.local.md
+deploy/.env.*
+!deploy/.env.example

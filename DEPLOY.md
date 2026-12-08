@@ -69,6 +69,27 @@ make ssl      # 检查 HTTPS 证书与有效期
 
 ## 五、排查
 
+### 投稿读取正常但保存返回 500
+
+宿主机 bind mount 会覆盖镜像中的文件权限。镜像内 `COPY --chown` 不能修复宿主机
+UID/GID 不匹配。应用固定使用非 root 的 `nextjs:nodejs` 身份，部署工具会读取镜像
+实际 UID/GID，先备份并验证 JSON，再只调整数据目录与 `submissions.json` 的所有权。
+不得用 `chmod 777` 或以 root 运行应用代替修复。
+
+`deploy/prepare-data.mjs` 拒绝符号链接、硬链接与损坏的 JSON；备份放在数据目录的
+`.backups/`，不覆盖原有记录。切换后用应用身份验证 JSON 可读、文件可写和目录可建文件。
+首页 200 不能代表投稿可用，正式验收还需验证提交、点赞、重启后持久化。
+
+### 发布版本与回退
+
+发布使用互斥锁，同一次只允许一个进程执行。构建和数据预检完成后才停止旧容器，
+旧容器以带时间戳的 rollback 名称保留；切换或探活失败自动恢复旧容器。
+应用端口只绑定本机回环地址，通过既有 Nginx 提供公网访问。
+
+镜像与容器均记录 `org.opencontainers.image.revision`，必须与远端 Git 主线核对。
+`make publish` 在推送失败时停止，不再把未备份的版本当作发布成功。发布记录应同时
+列出源码 commit、运行镜像、数据路径和线上验收结果，不把“已 push”写成“已上线”。
+
 - 发布失败看终端哪一步红：本地 build 失败→修代码；rsync 失败→检查 SSH/密钥；
   服务器 build 失败→`make logs` 或 ssh 上去看 docker build 日志。
 - 站点打不开：`make status` 看容器在不在 → `make logs` 看应用报错 → `nginx -t` 校验 nginx。

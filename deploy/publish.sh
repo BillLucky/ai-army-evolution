@@ -7,7 +7,7 @@
 #  所有部署凭据从 deploy/.env 读取（该文件不入库）。
 #  首次使用：cp deploy/.env.example deploy/.env 并填写真实值。
 # ============================================================
-set -uo pipefail
+set -euo pipefail
 
 cd "$(dirname "$0")/.." || { echo "找不到项目目录"; exit 1; }
 
@@ -51,6 +51,9 @@ ok "本地与服务器连通正常"
 
 # ---- 1. 本地构建自检（避免把坏代码发上线）----
 info "1/6 本地构建自检（确保代码能编译）"
+pnpm lint
+pnpm test
+node --test deploy/prepare-data.check.mjs
 if pnpm build > /tmp/publish-build.log 2>&1; then
   ok "本地构建通过"
 else
@@ -64,7 +67,7 @@ if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   git add -A
   MSG="${1:-chore: publish $(date '+%Y-%m-%d %H:%M')}"
   git -c user.name="${GIT_AUTHOR_NAME:-deploy}" -c user.email="${GIT_AUTHOR_EMAIL:-deploy@localhost}" \
-    commit -m "$MSG" >/dev/null 2>&1 || true
+    commit -m "$MSG"
   ok "已提交：$MSG"
 else
   warn "没有新改动需要提交"
@@ -72,14 +75,17 @@ fi
 if git push origin HEAD >/tmp/publish-push.log 2>&1; then
   ok "已推送到 origin"
 else
-  warn "推送失败（不影响部署）：$(tail -1 /tmp/publish-push.log)"
+  die "推送失败，已停止部署：$(tail -1 /tmp/publish-push.log)"
 fi
+SOURCE_REV="$(git rev-parse HEAD)"
 
 # ---- 3. 同步源码到服务器 ----
 info "3/6 同步源码到服务器（rsync）"
 rsync -az --delete \
   --exclude node_modules --exclude .next --exclude .git \
   --exclude '.env' --exclude 'deploy/.env' \
+  --exclude 'deploy/*.local.md' --exclude 'content/submissions.json' \
+  --exclude 'next-env.d.ts' --exclude '*.tsbuildinfo' \
   --exclude '*.pem' --exclude '*.key' --exclude '.DS_Store' --exclude '*.command' \
   -e "ssh $SSH_OPTS" \
   ./ "$SERVER:$DEPLOY_REMOTE_DIR/" || die "rsync 同步失败"
@@ -93,7 +99,7 @@ ssh $SSH_OPTS "$SERVER" "cd $DEPLOY_REMOTE_DIR && \
     '${NEXT_PUBLIC_SITE_URL:-$SITE_URL}' '${NEXT_PUBLIC_SITE_NAME:-}' '${NEXT_PUBLIC_BAIDU_ANALYTICS_ID:-}' \
     '${NEXT_PUBLIC_COMMUNITY_QR:-}' '${NEXT_PUBLIC_COMMUNITY_QR_NOTE:-}' '${NEXT_PUBLIC_COMMUNITY_WECHAT:-}' > .env && \
   APP_NAME='$APP_NAME' APP_HOST_PORT='$APP_HOST_PORT' APP_CONTAINER_PORT='$APP_CONTAINER_PORT' \
-  DEPLOY_REMOTE_DIR='$DEPLOY_REMOTE_DIR' bash deploy/deploy.sh" \
+  DEPLOY_REMOTE_DIR='$DEPLOY_REMOTE_DIR' RELEASE_COMMIT='$SOURCE_REV' bash deploy/deploy.sh" \
   || die "服务器部署脚本失败，查看上方日志"
 ok "容器已更新并重启"
 

@@ -52,7 +52,7 @@ jobs:
         run: pnpm lint
 
       - name: 单元测试（Test）
-        run: pnpm test
+        run: pnpm test && node --test deploy/prepare-data.check.mjs
 
       - name: 生产构建（Build）
         run: pnpm build

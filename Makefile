@@ -29,6 +29,7 @@ build:
 
 test:
 	pnpm test
+	node --test deploy/prepare-data.check.mjs
 
 publish:
 	@bash deploy/publish.sh

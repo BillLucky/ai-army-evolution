@@ -31,7 +31,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
+RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001 -G nodejs
 
 # standalone 运行所需的最小文件
 # 注意：必须 --chown，否则 public 里的文件保留构建层的 root:600 权限，
@@ -42,6 +42,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # 文件数据库种子（生产环境用 bind mount 覆盖以持久化）
 COPY --from=builder --chown=nextjs:nodejs /app/content ./content
 
-USER nextjs
+USER nextjs:nodejs
 EXPOSE 3000
 CMD ["node", "server.js"]
