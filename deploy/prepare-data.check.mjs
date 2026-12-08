@@ -41,3 +41,24 @@ test("corrupt JSON and linked files are rejected without changing the source", (
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("bootstrap validates seeds and never replaces an existing store", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "army-bootstrap-"));
+  const store = path.join(directory, "store");
+  const seed = path.join(directory, "seed.json");
+  const filename = path.join(store, "submissions.json");
+  try {
+    fs.mkdirSync(store);
+    fs.writeFileSync(seed, "invalid");
+    assert.throws(() => prepareData(store, process.getuid(), process.getgid(), seed));
+    assert.equal(fs.existsSync(filename), false);
+    fs.writeFileSync(seed, "[]");
+    prepareData(store, process.getuid(), process.getgid(), seed);
+    assert.equal(fs.readFileSync(filename, "utf8"), "[]");
+    fs.writeFileSync(filename, '[{"id":"live-record"}]');
+    prepareData(store, process.getuid(), process.getgid(), seed);
+    assert.equal(fs.readFileSync(filename, "utf8"), '[{"id":"live-record"}]');
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});

@@ -23,9 +23,6 @@ flock -n 9 || { echo "已有发布正在进行，已停止。"; exit 1; }
 echo "▶ 1/5 检查数据目录与现有投稿"
 [[ ! -L "$DATA_DIR" ]] || { echo "拒绝链接数据目录"; exit 1; }
 mkdir -p "$DATA_DIR"
-if [[ ! -f "$DATA_DIR/submissions.json" && ! -L "$DATA_DIR/submissions.json" ]]; then
-  cp "$SRC_DIR/content/submissions.json" "$DATA_DIR/submissions.json"
-fi
 
 echo "▶ 2/5 构建镜像，当前服务继续运行"
 cd "$SRC_DIR"
@@ -43,7 +40,8 @@ echo "▶ 3/5 备份投稿，按实际运行身份修复限定目录权限"
 docker run --rm --user 0:0 --entrypoint node \
   --mount "type=bind,src=$DATA_DIR,dst=/data" \
   --mount "type=bind,src=$SRC_DIR/deploy/prepare-data.mjs,dst=/ops/prepare-data.mjs,readonly" \
-  "$IMAGE_TAG" /ops/prepare-data.mjs /data "$APP_UID" "$APP_GID"
+  --mount "type=bind,src=$SRC_DIR/content/submissions.json,dst=/ops/seed.json,readonly" \
+  "$IMAGE_TAG" /ops/prepare-data.mjs /data "$APP_UID" "$APP_GID" /ops/seed.json
 
 old_renamed=0
 rollback() {
