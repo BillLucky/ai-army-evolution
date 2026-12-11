@@ -685,5 +685,21 @@
     "tags": ["Adobe", "商业可用", "创意"],
     "pricing": "freemium",
     "region": "global"
+  },
+  {
+    "id": "beiluo-api",
+    "name": "北洛API",
+    "tagline": "通过兼容接口调用多个 AI 模型",
+    "description": "面向开发者的多模型 API 网关，支持 OpenAI 兼容接口、Anthropic Messages 和 Gemini 接口，按用量计费。",
+    "url": "https://beiluoxi.xyz/",
+    "category": "coding",
+    "tags": [
+      "API",
+      "大模型",
+      "开发工具"
+    ],
+    "pricing": "paid",
+    "region": "china",
+    "featured": false
   }
 ]
